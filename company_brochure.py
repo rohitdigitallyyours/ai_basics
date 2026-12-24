@@ -44,18 +44,59 @@ aws = OpenAI(api_key=aws_api_key, base_url=aws_url)
 
 system_message = "You are a helpful assistant"
 
-def message_gpt(prompt):
-    messages = [{"role": "system", "content": system_message}, {"role": "user", "content": prompt}]
-    response = openrouter.chat.completions.create(model="openrouter/free", reasoning_effort="none", messages=messages)
-    print(f"Model: {response.model}")
-    return response.choices[0].message.content
+message_input = gr.Textbox(label="Your message:", info="Enter a message for AI", lines=7)
+message_output = gr.Textbox(label="Response:", lines=8)
+
+# def message_ai(prompt):
+#     messages = [{"role": "system", "content": system_message}, {"role": "user", "content": prompt}]
+#     response = openrouter.chat.completions.create(model="openrouter/free", reasoning_effort="none", messages=messages)
+#     print(f"Model: {response.model}")
+#     return response.choices[0].message.content
+
+def stream_ai(prompt):
+    messages = [
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": prompt}
+      ]
+    stream = openrouter.chat.completions.create(
+        model="openrouter/free",
+        reasoning_effort='none',
+        messages=messages,
+        stream=True
+    )
+    result = ""
+    for chunk in stream:
+        result += chunk.choices[0].delta.content or ""
+        yield result
+
+view = gr.Interface(
+    fn=stream_ai,
+    title="AI ChatBot", 
+    inputs=[message_input], 
+    outputs=[message_output], 
+    examples=["hello", "howdy"], 
+    flagging_mode="never"
+    )
+view.launch(share=True, inbrowser=True)
 
 # This can reveal the "training cut off", or the most recent date in the training data
 
 # print(message_gpt("What is my training cut off?"))
 
-def shout(text):
-    print(f"Shout has been called with input {text}")
-    return text.upper()
+# def shout(text):
+#     print(f"Shout has been called with input {text}")
+#     return text.upper()
 
-gr.Interface(fn=shout, inputs="textbox", outputs="textbox", flagging_mode="never").launch(share=True)
+# message_input = gr.Textbox(label="Your message:", info="Enter a message to be shouted", lines=7)
+# message_output = gr.Textbox(label="Response:", lines=8)
+
+# view = gr.Interface(
+#     fn=shout,
+#     title="Shout", 
+#     inputs=[message_input], 
+#     outputs=[message_output], 
+#     examples=["hello", "howdy"], 
+#     flagging_mode="never"
+#     )
+# view.launch(share=True, inbrowser=True, auth=("username", "password"))
+
