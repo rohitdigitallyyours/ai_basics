@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import gradio as gr
+from scraper import fetch_website_contents
 
 load_dotenv(override=True)
 google_api_key = os.getenv('GEMINI_API_KEY')
@@ -45,7 +46,7 @@ aws = OpenAI(api_key=aws_api_key, base_url=aws_url)
 system_message = "You are a helpful assistant"
 
 message_input = gr.Textbox(label="Your message:", info="Enter a message for AI", lines=7)
-message_output = gr.Textbox(label="Response:", lines=8)
+message_output = gr.Markdown(label="Response:")
 
 # def message_ai(prompt):
 #     messages = [{"role": "system", "content": system_message}, {"role": "user", "content": prompt}]
